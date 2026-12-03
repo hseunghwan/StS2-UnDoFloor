@@ -31,7 +31,8 @@ public static class FloorRewinder
             && runManager.NetService.Type == NetGameType.Singleplayer;
     }
 
-    public static async Task RewindTo(FloorCheckpoint checkpoint)
+    /// <param name="countAsLoss">The dialog's "count as a loss" box: when ticked, the run is recorded as a loss when it ends.</param>
+    public static async Task RewindTo(FloorCheckpoint checkpoint, bool countAsLoss)
     {
         if (!CanRewind())
         {
@@ -54,6 +55,7 @@ public static class FloorRewinder
 
             RunState runState = RunState.FromSerializable(save);
             await runManager.SetUpSavedSingleplayer(runState, save);
+            RewoundRuns.OnRewound(save.StartTime, countAsLoss);
             game.ReactionContainer.InitializeNetworking(new NetSingleplayerGameService());
             runManager.MapDrawingsToLoad = save.MapDrawings;
             await game.LoadRun(runState, save.PreFinishedRoom);

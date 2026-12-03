@@ -1,22 +1,77 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Text.RegularExpressions;
 using Godot;
+using HarmonyLib;
 using MegaCrit.Sts2.Core.Logging;
+using MegaCrit.Sts2.Core.Saves;
+using MegaCrit.Sts2.Core.Saves.Managers;
 
 namespace StS2UnDoFloor;
 
 /// <summary>
 /// Disk copy of the checkpoint list so floors survive quitting the game.
-/// Layout: &lt;user data&gt;/mod_configs/StS2-UnDoFloor/&lt;run start time&gt;/act00_row03_col02_Entered.json
-/// One folder per run (keyed by the run's StartTime, which never changes within a run); the folder is pruned when a
-/// different run starts recording.
+/// Layout: &lt;user data&gt;/mod_configs/StS2-UnDoFloor/profile&lt;N&gt;/&lt;run start time&gt;/act00_row03_col02_Entered.json
+/// One folder per run (keyed by the run's StartTime, which never changes within a run) inside the save profile's own
+/// folder; when a different run starts recording, only that profile's other run folders are pruned, so each save
+/// profile keeps its own run in progress.
+/// <para>
+/// Versions up to 0.3.x kept the run folders directly under the mod folder, shared by every profile, and starting a
+/// run on one profile wiped another profile's run in progress. Such a legacy folder is moved into the current
+/// profile's folder the first time its run is opened, and is otherwise deleted only once no profile's current run
+/// uses it.
+/// </para>
 /// </summary>
 internal static class CheckpointStore
 {
     private static readonly string Root = Path.Combine(OS.GetUserDataDir(), "mod_configs", UnDoFloorMod.Id);
 
-    private static string RunDir(long runStartTime) => Path.Combine(Root, runStartTime.ToString());
+    /// <summary>The game's save profiles are numbered 1 to 3 (SaveManager loops over them the same way).</summary>
+    private const int ProfileCount = 3;
+
+    private static readonly AccessTools.FieldRef<SaveManager, ISaveStore> SaveStoreField =
+        AccessTools.FieldRefAccess<SaveManager, ISaveStore>("_saveStore");
+
+    private static readonly Regex StartTimePattern = new Regex("\"start_time\"\\s*:\\s*(\\d+)", RegexOptions.CultureInvariant);
+
+    /// <summary>Runs whose legacy folder has already been looked for in this session.</summary>
+    private static readonly HashSet<(int Profile, long Run)> MigrationChecked = new HashSet<(int, long)>();
+
+    private static string ProfileRoot(int profileId) => Path.Combine(Root, $"profile{profileId}");
+
+    private static string LegacyRunDir(long runStartTime) => Path.Combine(Root, runStartTime.ToString());
+
+    private static string RunDir(long runStartTime)
+    {
+        int profileId = SaveManager.Instance.CurrentProfileId;
+        string dir = Path.Combine(ProfileRoot(profileId), runStartTime.ToString());
+        if (MigrationChecked.Add((profileId, runStartTime)))
+        {
+            MigrateLegacyRunDir(runStartTime, dir);
+        }
+        return dir;
+    }
+
+    /// <summary>Moves a pre-0.4 shared folder for this run into the current profile's folder.</summary>
+    private static void MigrateLegacyRunDir(long runStartTime, string dir)
+    {
+        string legacy = LegacyRunDir(runStartTime);
+        try
+        {
+            if (!Directory.Exists(legacy) || Directory.Exists(dir))
+            {
+                return;
+            }
+            Directory.CreateDirectory(Path.GetDirectoryName(dir)!);
+            Directory.Move(legacy, dir);
+            Log.Info($"[{UnDoFloorMod.Id}] Moved legacy run checkpoints {legacy} to {dir}.");
+        }
+        catch (Exception e)
+        {
+            Log.Warn($"[{UnDoFloorMod.Id}] Could not move legacy run checkpoints {legacy}: {e.Message}");
+        }
+    }
 
     public static List<FloorCheckpoint> Load(long runStartTime)
     {
@@ -55,6 +110,39 @@ internal static class CheckpointStore
         }
     }
 
+
+    /// <summary>
+    /// Marker file: the player rewound this run with "count as a loss" ticked, so the run is recorded as a loss when
+    /// it ends (see <see cref="RewoundRuns.OnRewound"/>). Not *.json, so <see cref="Load"/> skips it.
+    /// </summary>
+    private const string CountsAsLossMarkerFile = "counts_as_loss.flag";
+
+    public static bool CountsAsLoss(long runStartTime)
+    {
+        try
+        {
+            return File.Exists(Path.Combine(RunDir(runStartTime), CountsAsLossMarkerFile));
+        }
+        catch (Exception e)
+        {
+            Log.Warn($"[{UnDoFloorMod.Id}] Could not check the counts-as-loss marker: {e.Message}");
+            return false;
+        }
+    }
+
+    public static void MarkCountsAsLoss(long runStartTime)
+    {
+        try
+        {
+            string dir = RunDir(runStartTime);
+            Directory.CreateDirectory(dir);
+            File.WriteAllText(Path.Combine(dir, CountsAsLossMarkerFile), DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString());
+        }
+        catch (Exception e)
+        {
+            Log.Error($"[{UnDoFloorMod.Id}] Failed to write the counts-as-loss marker:\n{e}");
+        }
+    }
 
     private const string ConsumedBundlesFile = "cloud_bundles_seen.txt";
 
@@ -135,29 +223,106 @@ internal static class CheckpointStore
         }
     }
 
-    /// <summary>Removes every run folder except the one for <paramref name="keepRunStartTime"/>.</summary>
+    /// <summary>
+    /// Removes every run folder of the current profile except the one for <paramref name="keepRunStartTime"/>, plus
+    /// any legacy shared folder that no profile's current run uses any more. Other profiles' folders are never touched.
+    /// </summary>
     public static void PruneOtherRuns(long keepRunStartTime)
+    {
+        string keep = RunDir(keepRunStartTime);
+        string? profileRoot = Path.GetDirectoryName(keep);
+        if (profileRoot != null && Directory.Exists(profileRoot))
+        {
+            foreach (string dir in Directory.GetDirectories(profileRoot))
+            {
+                if (!string.Equals(Path.GetFullPath(dir), Path.GetFullPath(keep), StringComparison.OrdinalIgnoreCase))
+                {
+                    DeleteRunDir(dir);
+                }
+            }
+        }
+        PruneLegacyRunDirs(keepRunStartTime);
+    }
+
+    /// <summary>
+    /// Legacy folders are named by a bare run StartTime directly under the mod folder. One that is the current run of
+    /// some profile is kept (it moves into that profile's folder when the run is next played); when a profile's run
+    /// save cannot be read, every legacy folder is kept, since deleting on a guess could lose a run's checkpoints.
+    /// </summary>
+    private static void PruneLegacyRunDirs(long keepRunStartTime)
     {
         if (!Directory.Exists(Root))
         {
             return;
         }
-        string keep = RunDir(keepRunStartTime);
+        List<string> legacyDirs = new List<string>();
         foreach (string dir in Directory.GetDirectories(Root))
         {
-            if (string.Equals(Path.GetFullPath(dir), Path.GetFullPath(keep), StringComparison.OrdinalIgnoreCase))
+            if (long.TryParse(Path.GetFileName(dir), out _))
             {
-                continue;
+                legacyDirs.Add(dir);
             }
-            try
+        }
+        if (legacyDirs.Count == 0)
+        {
+            return;
+        }
+        HashSet<long>? inUse = CurrentRunStartTimesOfAllProfiles();
+        if (inUse == null)
+        {
+            return;
+        }
+        inUse.Add(keepRunStartTime);
+        foreach (string dir in legacyDirs)
+        {
+            if (!inUse.Contains(long.Parse(Path.GetFileName(dir))))
             {
-                Directory.Delete(dir, recursive: true);
-                Log.Info($"[{UnDoFloorMod.Id}] Pruned old run checkpoints at {dir}.");
+                DeleteRunDir(dir);
             }
-            catch (Exception e)
+        }
+    }
+
+    /// <summary>The StartTime of every profile's singleplayer run in progress, or null when a run save could not be read.</summary>
+    private static HashSet<long>? CurrentRunStartTimesOfAllProfiles()
+    {
+        HashSet<long> result = new HashSet<long>();
+        try
+        {
+            ISaveStore store = SaveStoreField(SaveManager.Instance);
+            for (int profileId = 1; profileId <= ProfileCount; profileId++)
             {
-                Log.Warn($"[{UnDoFloorMod.Id}] Could not prune {dir}: {e.Message}");
+                string path = RunSaveManager.GetRunSavePath(profileId, "current_run.save");
+                if (!store.FileExists(path))
+                {
+                    continue;
+                }
+                Match match = StartTimePattern.Match(store.ReadFile(path) ?? "");
+                if (!match.Success)
+                {
+                    Log.Warn($"[{UnDoFloorMod.Id}] No start_time in {path}; keeping legacy run folders.");
+                    return null;
+                }
+                result.Add(long.Parse(match.Groups[1].Value));
             }
+            return result;
+        }
+        catch (Exception e)
+        {
+            Log.Warn($"[{UnDoFloorMod.Id}] Could not read the profiles' run saves; keeping legacy run folders: {e.Message}");
+            return null;
+        }
+    }
+
+    private static void DeleteRunDir(string dir)
+    {
+        try
+        {
+            Directory.Delete(dir, recursive: true);
+            Log.Info($"[{UnDoFloorMod.Id}] Pruned old run checkpoints at {dir}.");
+        }
+        catch (Exception e)
+        {
+            Log.Warn($"[{UnDoFloorMod.Id}] Could not prune {dir}: {e.Message}");
         }
     }
 }

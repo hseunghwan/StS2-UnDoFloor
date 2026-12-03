@@ -31,6 +31,13 @@ public static class ModText
     private const string KeyRedoFloor = "redoFloor";
     private const string KeyKeepResult = "keepResult";
     private const string KeyCancel = "cancel";
+    private const string KeyCountAsLoss = "countAsLoss";
+    private const string KeyKeepResultBlitz = "keepResultBlitz";
+    private const string KeySettingNote = "settingNote";
+    private const string KeyRunCountsAsLoss = "runCountsAsLoss";
+    private const string KeyCountThisRun = "countThisRun";
+    private const string KeyRewindCountsAsLoss = "rewindCountsAsLoss";
+    private const string KeyRecordedAsLoss = "recordedAsLoss";
 
     private static readonly Dictionary<string, string> English = new Dictionary<string, string>
     {
@@ -43,7 +50,14 @@ public static class ModText
         [KeyTravelHere] = "Travel here",
         [KeyRedoFloor] = "Redo this floor",
         [KeyKeepResult] = "Keep result, re-pick path",
-        [KeyCancel] = "Cancel"
+        [KeyCancel] = "Cancel",
+        [KeyCountAsLoss] = "Count rewound runs as losses",
+        [KeyKeepResultBlitz] = "Keep result, continue",
+        [KeySettingNote] = "Default for the rewind dialog's checkbox. A rewind made with it ticked records that run as a loss, even a run already in progress.",
+        [KeyRewindCountsAsLoss] = "Rewinding will record this run as a loss.",
+        [KeyRecordedAsLoss] = "This run was recorded as a loss because a rewind was used.",
+        [KeyRunCountsAsLoss] = "This run was rewound and will be recorded as a loss.",
+        [KeyCountThisRun] = "Count this run as a loss"
     };
 
     private static readonly Dictionary<string, Dictionary<string, string>> ByLanguage =
@@ -62,7 +76,14 @@ public static class ModText
                 [KeyTravelHere] = "前往此处",
                 [KeyRedoFloor] = "重玩此层",
                 [KeyKeepResult] = "保留结果，重选路线",
-                [KeyCancel] = "取消"
+                [KeyCancel] = "取消",
+                [KeyCountAsLoss] = "使用过回溯的对局记为失败",
+                [KeyKeepResultBlitz] = "保留结果，继续",
+                [KeySettingNote] = "回溯对话框中复选框的默认值。勾选时回溯，该局将记为失败，进行中的对局也一样。",
+                [KeyRewindCountsAsLoss] = "回溯后，本局将记为失败。",
+                [KeyRecordedAsLoss] = "由于使用了回溯，本局记为失败。",
+                [KeyRunCountsAsLoss] = "本局已使用回溯，将记为失败。",
+                [KeyCountThisRun] = "将本局记为失败"
             },
 
             ["zht"] = new Dictionary<string, string>
@@ -76,7 +97,14 @@ public static class ModText
                 [KeyTravelHere] = "前往此處",
                 [KeyRedoFloor] = "重玩此層",
                 [KeyKeepResult] = "保留結果，重選路線",
-                [KeyCancel] = "取消"
+                [KeyCancel] = "取消",
+                [KeyCountAsLoss] = "使用過回溯的對局記為失敗",
+                [KeyKeepResultBlitz] = "保留結果，繼續",
+                [KeySettingNote] = "回溯對話框中核取方塊的預設值。勾選時回溯，該局將記為失敗，進行中的對局也一樣。",
+                [KeyRewindCountsAsLoss] = "回溯後，本局將記為失敗。",
+                [KeyRecordedAsLoss] = "由於使用了回溯，本局記為失敗。",
+                [KeyRunCountsAsLoss] = "本局已使用回溯，將記為失敗。",
+                [KeyCountThisRun] = "將本局記為失敗"
             },
 
             ["deu"] = new Dictionary<string, string>
@@ -90,7 +118,14 @@ public static class ModText
                 [KeyTravelHere] = "Hierher reisen",
                 [KeyRedoFloor] = "Diese Ebene wiederholen",
                 [KeyKeepResult] = "Ergebnis behalten, Pfad neu wählen",
-                [KeyCancel] = "Abbrechen"
+                [KeyCancel] = "Abbrechen",
+                [KeyCountAsLoss] = "Zurückgespulte Runs als Niederlage werten",
+                [KeyKeepResultBlitz] = "Ergebnis behalten, weiter",
+                [KeySettingNote] = "Standard für das Kästchen im Zurückspul-Dialog. Ein Zurückspulen mit Haken wertet den Run als Niederlage, auch einen laufenden.",
+                [KeyRewindCountsAsLoss] = "Zurückspulen wertet diesen Run als Niederlage.",
+                [KeyRecordedAsLoss] = "Dieser Run wurde als Niederlage gewertet, weil zurückgespult wurde.",
+                [KeyRunCountsAsLoss] = "Dieser Run wurde zurückgespult und wird als Niederlage gewertet.",
+                [KeyCountThisRun] = "Diesen Run als Niederlage werten"
             },
 
             ["esp"] = new Dictionary<string, string>
@@ -104,7 +139,14 @@ public static class ModText
                 [KeyTravelHere] = "Viajar aquí",
                 [KeyRedoFloor] = "Repetir este piso",
                 [KeyKeepResult] = "Conservar el resultado y elegir otra ruta",
-                [KeyCancel] = "Cancelar"
+                [KeyCancel] = "Cancelar",
+                [KeyCountAsLoss] = "Contar las partidas rebobinadas como derrotas",
+                [KeyKeepResultBlitz] = "Conservar el resultado y continuar",
+                [KeySettingNote] = "Valor por defecto de la casilla del diálogo de rebobinado. Rebobinar con ella marcada hace que esa partida cuente como derrota, incluso una en curso.",
+                [KeyRewindCountsAsLoss] = "Si rebobinas, esta partida contará como derrota.",
+                [KeyRecordedAsLoss] = "Esta partida se registró como derrota porque se usó el rebobinado.",
+                [KeyRunCountsAsLoss] = "Esta partida se rebobinó y contará como derrota.",
+                [KeyCountThisRun] = "Contar esta partida como derrota"
             },
 
             ["fra"] = new Dictionary<string, string>
@@ -118,7 +160,14 @@ public static class ModText
                 [KeyTravelHere] = "Voyager ici",
                 [KeyRedoFloor] = "Refaire cet étage",
                 [KeyKeepResult] = "Garder le résultat, rechoisir le chemin",
-                [KeyCancel] = "Annuler"
+                [KeyCancel] = "Annuler",
+                [KeyCountAsLoss] = "Compter les parties rembobinées comme des défaites",
+                [KeyKeepResultBlitz] = "Garder le résultat, continuer",
+                [KeySettingNote] = "Valeur par défaut de la case du dialogue de rembobinage. Rembobiner avec la case cochée compte la partie comme une défaite, même en cours.",
+                [KeyRewindCountsAsLoss] = "Rembobiner comptera cette partie comme une défaite.",
+                [KeyRecordedAsLoss] = "Cette partie a été comptée comme une défaite car un rembobinage a été utilisé.",
+                [KeyRunCountsAsLoss] = "Cette partie a été rembobinée et sera comptée comme une défaite.",
+                [KeyCountThisRun] = "Compter cette partie comme une défaite"
             },
 
             ["ind"] = new Dictionary<string, string>
@@ -132,7 +181,14 @@ public static class ModText
                 [KeyTravelHere] = "Pergi ke sini",
                 [KeyRedoFloor] = "Ulangi lantai ini",
                 [KeyKeepResult] = "Simpan hasil, pilih jalur lagi",
-                [KeyCancel] = "Batalkan"
+                [KeyCancel] = "Batalkan",
+                [KeyCountAsLoss] = "Hitung run yang diputar ulang sebagai kekalahan",
+                [KeyKeepResultBlitz] = "Simpan hasil, lanjutkan",
+                [KeySettingNote] = "Bawaan untuk kotak centang di dialog putar ulang. Memutar ulang saat dicentang membuat run itu dicatat kalah, termasuk run yang sedang berjalan.",
+                [KeyRewindCountsAsLoss] = "Memutar ulang akan mencatat run ini sebagai kekalahan.",
+                [KeyRecordedAsLoss] = "Run ini dicatat sebagai kekalahan karena memakai putar ulang.",
+                [KeyRunCountsAsLoss] = "Run ini sudah diputar ulang dan akan dicatat sebagai kekalahan.",
+                [KeyCountThisRun] = "Hitung run ini sebagai kekalahan"
             },
 
             ["ita"] = new Dictionary<string, string>
@@ -146,7 +202,14 @@ public static class ModText
                 [KeyTravelHere] = "Viaggia qui",
                 [KeyRedoFloor] = "Rigioca questo piano",
                 [KeyKeepResult] = "Mantieni il risultato, riscegli il percorso",
-                [KeyCancel] = "Annulla"
+                [KeyCancel] = "Annulla",
+                [KeyCountAsLoss] = "Conta le run riavvolte come sconfitte",
+                [KeyKeepResultBlitz] = "Mantieni il risultato, continua",
+                [KeySettingNote] = "Valore predefinito della casella nella finestra di riavvolgimento. Riavvolgere con la casella spuntata registra la run come sconfitta, anche se in corso.",
+                [KeyRewindCountsAsLoss] = "Riavvolgere registrerà questa run come sconfitta.",
+                [KeyRecordedAsLoss] = "Questa run è stata registrata come sconfitta perché è stato usato un riavvolgimento.",
+                [KeyRunCountsAsLoss] = "Questa run è stata riavvolta e sarà registrata come sconfitta.",
+                [KeyCountThisRun] = "Conta questa run come sconfitta"
             },
 
             ["jpn"] = new Dictionary<string, string>
@@ -160,7 +223,14 @@ public static class ModText
                 [KeyTravelHere] = "ここへ進む",
                 [KeyRedoFloor] = "この階をやり直す",
                 [KeyKeepResult] = "結果を保持して分岐を選び直す",
-                [KeyCancel] = "キャンセル"
+                [KeyCancel] = "キャンセル",
+                [KeyCountAsLoss] = "巻き戻したランを敗北として記録",
+                [KeyKeepResultBlitz] = "結果を保持して続行",
+                [KeySettingNote] = "巻き戻しダイアログのチェックボックスの初期値です。チェックしたまま巻き戻すと、進行中のランでもそのランは敗北として記録されます。",
+                [KeyRewindCountsAsLoss] = "巻き戻すと、このランは敗北として記録されます。",
+                [KeyRecordedAsLoss] = "巻き戻しを使ったため、このランは敗北として記録されました。",
+                [KeyRunCountsAsLoss] = "このランは巻き戻しを使ったため、敗北として記録されます。",
+                [KeyCountThisRun] = "このランを敗北として記録"
             },
 
             ["kor"] = new Dictionary<string, string>
@@ -174,7 +244,14 @@ public static class ModText
                 [KeyTravelHere] = "여기로 이동",
                 [KeyRedoFloor] = "이 층 다시 하기",
                 [KeyKeepResult] = "결과 유지, 경로 다시 선택",
-                [KeyCancel] = "취소"
+                [KeyCancel] = "취소",
+                [KeyCountAsLoss] = "되돌리기를 쓴 런은 패배로 기록",
+                [KeyKeepResultBlitz] = "결과 유지, 계속 진행",
+                [KeySettingNote] = "되돌리기 다이얼로그 체크박스의 기본값입니다. 체크한 채 되돌리면, 진행 중인 런이라도 그 런은 패배로 기록됩니다.",
+                [KeyRewindCountsAsLoss] = "되돌리면 이 런은 패배로 기록됩니다.",
+                [KeyRecordedAsLoss] = "되돌리기를 사용해 이 런은 패배로 기록되었습니다.",
+                [KeyRunCountsAsLoss] = "이 런은 되돌리기를 사용해 패배로 기록됩니다.",
+                [KeyCountThisRun] = "이 런을 패배로 기록"
             },
 
             ["pol"] = new Dictionary<string, string>
@@ -188,7 +265,14 @@ public static class ModText
                 [KeyTravelHere] = "Podróżuj tutaj",
                 [KeyRedoFloor] = "Powtórz to piętro",
                 [KeyKeepResult] = "Zachowaj wynik, wybierz ścieżkę ponownie",
-                [KeyCancel] = "Anuluj"
+                [KeyCancel] = "Anuluj",
+                [KeyCountAsLoss] = "Licz cofnięte runy jako porażki",
+                [KeyKeepResultBlitz] = "Zachowaj wynik, kontynuuj",
+                [KeySettingNote] = "Domyślna wartość pola w oknie cofania. Cofnięcie z zaznaczonym polem zapisuje run jako porażkę, nawet trwający.",
+                [KeyRewindCountsAsLoss] = "Cofnięcie zapisze ten run jako porażkę.",
+                [KeyRecordedAsLoss] = "Ten run zapisano jako porażkę, bo użyto cofnięcia.",
+                [KeyRunCountsAsLoss] = "Ten run został cofnięty i zostanie zapisany jako porażka.",
+                [KeyCountThisRun] = "Licz ten run jako porażkę"
             },
 
             ["ptb"] = new Dictionary<string, string>
@@ -202,7 +286,14 @@ public static class ModText
                 [KeyTravelHere] = "Viajar para cá",
                 [KeyRedoFloor] = "Refazer este andar",
                 [KeyKeepResult] = "Manter o resultado e escolher outro caminho",
-                [KeyCancel] = "Cancelar"
+                [KeyCancel] = "Cancelar",
+                [KeyCountAsLoss] = "Contar runs rebobinadas como derrotas",
+                [KeyKeepResultBlitz] = "Manter resultado, continuar",
+                [KeySettingNote] = "Padrão da caixa no diálogo de rebobinar. Rebobinar com ela marcada registra aquela run como derrota, mesmo em andamento.",
+                [KeyRewindCountsAsLoss] = "Rebobinar registrará esta run como derrota.",
+                [KeyRecordedAsLoss] = "Esta run foi registrada como derrota porque o rebobinar foi usado.",
+                [KeyRunCountsAsLoss] = "Esta run foi rebobinada e será registrada como derrota.",
+                [KeyCountThisRun] = "Contar esta run como derrota"
             },
 
             ["rus"] = new Dictionary<string, string>
@@ -216,7 +307,14 @@ public static class ModText
                 [KeyTravelHere] = "Отправиться сюда",
                 [KeyRedoFloor] = "Пройти этот этаж заново",
                 [KeyKeepResult] = "Сохранить результат, выбрать путь заново",
-                [KeyCancel] = "Отменить"
+                [KeyCancel] = "Отменить",
+                [KeyCountAsLoss] = "Засчитывать перемотанные забеги как поражения",
+                [KeyKeepResultBlitz] = "Сохранить результат, продолжить",
+                [KeySettingNote] = "Значение по умолчанию для флажка в окне перемотки. Перемотка с отмеченным флажком засчитывает забег как поражение, даже уже идущий.",
+                [KeyRewindCountsAsLoss] = "После перемотки этот забег будет засчитан как поражение.",
+                [KeyRecordedAsLoss] = "Этот забег засчитан как поражение, так как использовалась перемотка.",
+                [KeyRunCountsAsLoss] = "Этот забег был перемотан и будет засчитан как поражение.",
+                [KeyCountThisRun] = "Засчитать этот забег как поражение"
             },
 
             ["spa"] = new Dictionary<string, string>
@@ -230,7 +328,14 @@ public static class ModText
                 [KeyTravelHere] = "Viajar aquí",
                 [KeyRedoFloor] = "Repetir este piso",
                 [KeyKeepResult] = "Conservar el resultado y elegir otra ruta",
-                [KeyCancel] = "Cancelar"
+                [KeyCancel] = "Cancelar",
+                [KeyCountAsLoss] = "Contar las partidas rebobinadas como derrotas",
+                [KeyKeepResultBlitz] = "Conservar el resultado y continuar",
+                [KeySettingNote] = "Valor predeterminado de la casilla del diálogo de rebobinado. Rebobinar con ella marcada hace que esa partida cuente como derrota, incluso una en curso.",
+                [KeyRewindCountsAsLoss] = "Si rebobinas, esta partida contará como derrota.",
+                [KeyRecordedAsLoss] = "Esta partida se registró como derrota porque se usó el rebobinado.",
+                [KeyRunCountsAsLoss] = "Esta partida se rebobinó y contará como derrota.",
+                [KeyCountThisRun] = "Contar esta partida como derrota"
             },
 
             ["tha"] = new Dictionary<string, string>
@@ -244,7 +349,14 @@ public static class ModText
                 [KeyTravelHere] = "เดินทางมาที่นี่",
                 [KeyRedoFloor] = "เล่นชั้นนี้ใหม่",
                 [KeyKeepResult] = "เก็บผลลัพธ์ไว้ แล้วเลือกเส้นทางใหม่",
-                [KeyCancel] = "ยกเลิก"
+                [KeyCancel] = "ยกเลิก",
+                [KeyCountAsLoss] = "นับรอบที่ใช้การย้อนกลับเป็นการแพ้",
+                [KeyKeepResultBlitz] = "เก็บผลลัพธ์ แล้วไปต่อ",
+                [KeySettingNote] = "ค่าเริ่มต้นของช่องทำเครื่องหมายในหน้าต่างย้อนกลับ หากย้อนกลับขณะติ๊กไว้ รอบนั้นจะถูกบันทึกเป็นการแพ้ แม้เป็นรอบที่กำลังเล่นอยู่",
+                [KeyRewindCountsAsLoss] = "หากย้อนกลับ รอบนี้จะถูกบันทึกเป็นการแพ้",
+                [KeyRecordedAsLoss] = "รอบนี้ถูกบันทึกเป็นการแพ้เพราะใช้การย้อนกลับ",
+                [KeyRunCountsAsLoss] = "รอบนี้ใช้การย้อนกลับแล้ว และจะถูกบันทึกเป็นการแพ้",
+                [KeyCountThisRun] = "นับรอบนี้เป็นการแพ้"
             },
 
             ["tur"] = new Dictionary<string, string>
@@ -258,7 +370,14 @@ public static class ModText
                 [KeyTravelHere] = "Buraya git",
                 [KeyRedoFloor] = "Bu katı tekrar oyna",
                 [KeyKeepResult] = "Sonucu koru, yolu yeniden seç",
-                [KeyCancel] = "İptal Et"
+                [KeyCancel] = "İptal Et",
+                [KeyCountAsLoss] = "Geri sarılan koşuları yenilgi say",
+                [KeyKeepResultBlitz] = "Sonucu koru, devam et",
+                [KeySettingNote] = "Geri sarma penceresindeki kutunun varsayılanı. Kutu işaretliyken geri sarmak, devam eden bir koşuyu bile yenilgi olarak kaydeder.",
+                [KeyRewindCountsAsLoss] = "Geri sarmak bu koşuyu yenilgi olarak kaydeder.",
+                [KeyRecordedAsLoss] = "Geri sarma kullanıldığı için bu koşu yenilgi olarak kaydedildi.",
+                [KeyRunCountsAsLoss] = "Bu koşu geri sarıldı ve yenilgi olarak kaydedilecek.",
+                [KeyCountThisRun] = "Bu koşuyu yenilgi say"
             }
         };
 
@@ -314,6 +433,27 @@ public static class ModText
     public static string RedoFloor => Get(KeyRedoFloor);
 
     public static string KeepResult => Get(KeyKeepResult);
+
+    /// <summary>The "keep result" choice in Blitz, where there is no path to re-pick.</summary>
+    public static string KeepResultBlitz => Get(KeyKeepResultBlitz);
+
+    /// <summary>Label of the opt-in toggle (Settings > Mods) that records a rewound run as a loss.</summary>
+    public static string CountAsLoss => Get(KeyCountAsLoss);
+
+    /// <summary>Explanation under the toggle on Settings > Mods.</summary>
+    public static string SettingNote => Get(KeySettingNote);
+
+    /// <summary>Dialog line once the run in progress is marked to be recorded as a loss.</summary>
+    public static string RunCountsAsLoss => Get(KeyRunCountsAsLoss);
+
+    /// <summary>The rewind dialog's per-rewind checkbox.</summary>
+    public static string CountThisRun => Get(KeyCountThisRun);
+
+    /// <summary>Dialog line while the per-rewind checkbox is ticked.</summary>
+    public static string RewindCountsAsLoss => Get(KeyRewindCountsAsLoss);
+
+    /// <summary>End-of-run / run-history quote for a run the mod recorded as a loss.</summary>
+    public static string RecordedAsLossQuote => Get(KeyRecordedAsLoss);
 
     private static string Floor(int floor) => string.Format(Get(KeyFloor), floor);
 }

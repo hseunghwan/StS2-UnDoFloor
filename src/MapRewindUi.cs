@@ -20,7 +20,7 @@ namespace StS2UnDoFloor;
 public static class MapRewindUi
 {
     private const string HookedMeta = "undofloor_hooked";
-    private const string MarkName = "UnDoFloorMark";
+    internal const string MarkName = "UnDoFloorMark";
 
     /// <summary>The Mangled Tiara relic art: the only crown-shaped sprite the game ships, worn by boss nodes that have a checkpoint.</summary>
     private const string CrownTexturePath = "res://images/atlases/relic_atlas.sprites/mangled_tiara.tres";
@@ -123,7 +123,7 @@ public static class MapRewindUi
         }
     }
 
-    private static void AddMark(NMapPoint point)
+    internal static void AddMark(Control point)
     {
         if (point.FindChild("Outline", recursive: true, owned: false) is TextureRect { Texture: not null } outline)
         {
@@ -189,10 +189,17 @@ public static class MapRewindUi
         }
         bool onCurrentPath = ActBrowser.ViewedActIndex == null && runState.VisitedMapCoords.Contains(point.Point.coord);
         point.AcceptEvent();
-        ShowDialog(point, checkpoints, onCurrentPath);
+        // The click also meant "go here" in the game when the node is a travel choice; keep that reachable.
+        System.Action? travel = point.IsEnabled ? () => TravelTo(point) : null;
+        ShowDialog(point.Point.coord, point.Point.PointType, checkpoints, onCurrentPath, travel, ModText.KeepResult);
     }
 
-    private static void ShowDialog(NMapPoint point, List<FloorCheckpoint> checkpoints, bool onCurrentPath)
+    /// <summary>
+    /// The rewind dialog, shared by the map screen and the Blitz top-bar map. <paramref name="travel"/> adds a
+    /// "Travel here" button; <paramref name="keepResultLabel"/> names the Completed restore point.
+    /// </summary>
+    internal static void ShowDialog(MapCoord coord, MapPointType pointType, List<FloorCheckpoint> checkpoints, bool onCurrentPath,
+        System.Action? travel, string keepResultLabel)
     {
         NGame? game = NGame.Instance;
         if (game == null)
@@ -201,7 +208,7 @@ public static class MapRewindUi
         }
         CloseDialog();
 
-        int floor = point.Point.coord.row + 1;
+        int floor = coord.row + 1;
         int actNumber = checkpoints[0].ActIndex + 1;
 
         // Plain controls on their own canvas layer, not an AcceptDialog: a dialog is a Window, and even an embedded
@@ -230,7 +237,7 @@ public static class MapRewindUi
 
         Label title = new Label
         {
-            Text = ModText.DialogTitle(actNumber, floor, point.Point.PointType),
+            Text = ModText.DialogTitle(actNumber, floor, pointType),
             HorizontalAlignment = HorizontalAlignment.Center
         };
         title.AddThemeFontSizeOverride("font_size", 34);
@@ -243,38 +250,96 @@ public static class MapRewindUi
         };
         body.AddThemeFontSizeOverride("font_size", 26);
 
+        // The run's standing under the loss rule. Already marked: just say so. Otherwise a per-rewind checkbox that starts
+        // from the Settings > Mods value and never writes back to it, with a warning line while it is ticked.
+        bool alreadyLoss = RewoundRuns.CurrentRunCountsAsLoss();
+        Label status = new Label { HorizontalAlignment = HorizontalAlignment.Center, Modulate = WarningColor };
+        status.AddThemeFontSizeOverride("font_size", 24);
+        CheckBox? countAsLoss = null;
+        if (alreadyLoss)
+        {
+            status.Text = ModText.RunCountsAsLoss;
+        }
+        else
+        {
+            countAsLoss = ModSettingsUi.CreateToggle(ModText.CountThisRun, 22, ModSettings.CountRewoundRunsAsLosses, saveSetting: false);
+            countAsLoss.SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter;
+            CheckBox box = countAsLoss;
+            void UpdateStatus()
+            {
+                status.Text = box.ButtonPressed ? ModText.RewindCountsAsLoss : "";
+                status.Visible = status.Text.Length > 0;
+            }
+            countAsLoss.Toggled += _ => UpdateStatus();
+            UpdateStatus();
+        }
+
         HBoxContainer buttons = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
         buttons.AddThemeConstantOverride("separation", 16);
         buttons.AddChild(MakeButton(ModText.Cancel, CloseDialog));
-        if (point.IsEnabled)
+        if (travel != null)
         {
-            // The click also meant "go here" in the game; keep that reachable.
             buttons.AddChild(MakeButton(ModText.TravelHere, () =>
             {
                 CloseDialog();
-                TravelTo(point);
+                travel();
             }));
         }
         foreach (FloorCheckpoint checkpoint in checkpoints)
         {
             FloorCheckpoint chosen = checkpoint;
-            string label = chosen.Kind == CheckpointKind.Entered ? ModText.RedoFloor : ModText.KeepResult;
+            string label = chosen.Kind == CheckpointKind.Entered ? ModText.RedoFloor : keepResultLabel;
             buttons.AddChild(MakeButton(label, () =>
             {
                 CloseDialog();
-                TaskHelper.RunSafely(FloorRewinder.RewindTo(chosen));
+                bool loss = countAsLoss?.ButtonPressed ?? false;
+                TaskHelper.RunSafely(FloorRewinder.RewindTo(chosen, loss));
             }));
         }
 
         column.AddChild(title);
         column.AddChild(body);
         column.AddChild(buttons);
+        column.AddChild(status);
+        if (countAsLoss != null)
+        {
+            column.AddChild(countAsLoss);
+        }
         margin.AddChild(column);
         panel.AddChild(margin);
         backdrop.AddChild(panel);
 
         _dialog = layer;
         game.AddChild(layer);
+    }
+
+    private static readonly Color WarningColor = new Color(1f, 0.62f, 0.35f, 1f);
+
+    /// <summary>A 28px box: an outline, filled sky-blue when checked.</summary>
+    internal static ImageTexture CheckIcon(bool isChecked)
+    {
+        const int size = 28;
+        const int border = 3;
+        Image image = Image.CreateEmpty(size, size, false, Image.Format.Rgba8);
+        image.Fill(new Color(0f, 0f, 0f, 0f));
+        Color edge = new Color(0.9f, 0.9f, 0.9f, 1f);
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                bool onEdge = x < border || y < border || x >= size - border || y >= size - border;
+                bool inFill = isChecked && x >= border + 3 && y >= border + 3 && x < size - border - 3 && y < size - border - 3;
+                if (onEdge)
+                {
+                    image.SetPixel(x, y, edge);
+                }
+                else if (inFill)
+                {
+                    image.SetPixel(x, y, MarkColor);
+                }
+            }
+        }
+        return ImageTexture.CreateFromImage(image);
     }
 
     private static Button MakeButton(string text, System.Action onPressed)
@@ -287,7 +352,7 @@ public static class MapRewindUi
         return button;
     }
 
-    private static void CloseDialog()
+    internal static void CloseDialog()
     {
         if (_dialog != null && GodotObject.IsInstanceValid(_dialog))
         {
