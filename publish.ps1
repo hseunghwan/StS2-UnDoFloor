@@ -68,10 +68,15 @@ if (-not (Get-Process steam -ErrorAction SilentlyContinue)) { throw 'Steam is no
 
 Write-Host "== Uploading workspace $workspace" -ForegroundColor Cyan
 Push-Location $UploaderDir
+# ModUploader logs progress on stderr; with $ErrorActionPreference = 'Stop', Windows PowerShell 5.1 turns the first
+# stderr line into a terminating error and aborts the upload. Judge success by the exit code instead.
+$previousPreference = $ErrorActionPreference
+$ErrorActionPreference = 'Continue'
 try {
-    & $exe upload -w $workspace
+    & $exe upload -w $workspace 2>&1 | ForEach-Object { "$_" }
     $code = $LASTEXITCODE
 } finally {
+    $ErrorActionPreference = $previousPreference
     Pop-Location
 }
 if ($code -ne 0) { throw "ModUploader exited with $code; see $UploaderDir\mod-uploader.log" }
