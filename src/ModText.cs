@@ -38,6 +38,8 @@ public static class ModText
     private const string KeyCountThisRun = "countThisRun";
     private const string KeyRewindCountsAsLoss = "rewindCountsAsLoss";
     private const string KeyRecordedAsLoss = "recordedAsLoss";
+    private const string KeyDiscardLater = "discardLater";
+    private const string KeyShowCheckpoints = "showCheckpoints";
 
     private static readonly Dictionary<string, string> English = new Dictionary<string, string>
     {
@@ -57,7 +59,9 @@ public static class ModText
         [KeyRewindCountsAsLoss] = "Rewinding will record this run as a loss.",
         [KeyRecordedAsLoss] = "This run was recorded as a loss because a rewind was used.",
         [KeyRunCountsAsLoss] = "This run was rewound and will be recorded as a loss.",
-        [KeyCountThisRun] = "Count this run as a loss"
+        [KeyCountThisRun] = "Count this run as a loss",
+        [KeyDiscardLater] = "Erase later floors from the records",
+        [KeyShowCheckpoints] = "Show restore points"
     };
 
     private static readonly Dictionary<string, Dictionary<string, string>> ByLanguage =
@@ -83,7 +87,9 @@ public static class ModText
                 [KeyRewindCountsAsLoss] = "回溯后，本局将记为失败。",
                 [KeyRecordedAsLoss] = "由于使用了回溯，本局记为失败。",
                 [KeyRunCountsAsLoss] = "本局已使用回溯，将记为失败。",
-                [KeyCountThisRun] = "将本局记为失败"
+                [KeyCountThisRun] = "将本局记为失败",
+                [KeyDiscardLater] = "删除之后楼层的记录",
+                [KeyShowCheckpoints] = "显示回溯点"
             },
 
             ["zht"] = new Dictionary<string, string>
@@ -104,7 +110,9 @@ public static class ModText
                 [KeyRewindCountsAsLoss] = "回溯後，本局將記為失敗。",
                 [KeyRecordedAsLoss] = "由於使用了回溯，本局記為失敗。",
                 [KeyRunCountsAsLoss] = "本局已使用回溯，將記為失敗。",
-                [KeyCountThisRun] = "將本局記為失敗"
+                [KeyCountThisRun] = "將本局記為失敗",
+                [KeyDiscardLater] = "刪除之後樓層的記錄",
+                [KeyShowCheckpoints] = "顯示回溯點"
             },
 
             ["deu"] = new Dictionary<string, string>
@@ -125,7 +133,9 @@ public static class ModText
                 [KeyRewindCountsAsLoss] = "Zurückspulen wertet diesen Run als Niederlage.",
                 [KeyRecordedAsLoss] = "Dieser Run wurde als Niederlage gewertet, weil zurückgespult wurde.",
                 [KeyRunCountsAsLoss] = "Dieser Run wurde zurückgespult und wird als Niederlage gewertet.",
-                [KeyCountThisRun] = "Diesen Run als Niederlage werten"
+                [KeyCountThisRun] = "Diesen Run als Niederlage werten",
+                [KeyDiscardLater] = "Spätere Ebenen aus den Aufzeichnungen löschen",
+                [KeyShowCheckpoints] = "Wiederherstellungspunkte anzeigen"
             },
 
             ["esp"] = new Dictionary<string, string>
@@ -146,7 +156,9 @@ public static class ModText
                 [KeyRewindCountsAsLoss] = "Si rebobinas, esta partida contará como derrota.",
                 [KeyRecordedAsLoss] = "Esta partida se registró como derrota porque se usó el rebobinado.",
                 [KeyRunCountsAsLoss] = "Esta partida se rebobinó y contará como derrota.",
-                [KeyCountThisRun] = "Contar esta partida como derrota"
+                [KeyCountThisRun] = "Contar esta partida como derrota",
+                [KeyDiscardLater] = "Borrar los pisos posteriores del registro",
+                [KeyShowCheckpoints] = "Mostrar puntos de restauración"
             },
 
             ["fra"] = new Dictionary<string, string>
@@ -167,7 +179,9 @@ public static class ModText
                 [KeyRewindCountsAsLoss] = "Rembobiner comptera cette partie comme une défaite.",
                 [KeyRecordedAsLoss] = "Cette partie a été comptée comme une défaite car un rembobinage a été utilisé.",
                 [KeyRunCountsAsLoss] = "Cette partie a été rembobinée et sera comptée comme une défaite.",
-                [KeyCountThisRun] = "Compter cette partie comme une défaite"
+                [KeyCountThisRun] = "Compter cette partie comme une défaite",
+                [KeyDiscardLater] = "Effacer les étages suivants des enregistrements",
+                [KeyShowCheckpoints] = "Afficher les points de restauration"
             },
 
             ["ind"] = new Dictionary<string, string>
@@ -188,7 +202,9 @@ public static class ModText
                 [KeyRewindCountsAsLoss] = "Memutar ulang akan mencatat run ini sebagai kekalahan.",
                 [KeyRecordedAsLoss] = "Run ini dicatat sebagai kekalahan karena memakai putar ulang.",
                 [KeyRunCountsAsLoss] = "Run ini sudah diputar ulang dan akan dicatat sebagai kekalahan.",
-                [KeyCountThisRun] = "Hitung run ini sebagai kekalahan"
+                [KeyCountThisRun] = "Hitung run ini sebagai kekalahan",
+                [KeyDiscardLater] = "Hapus catatan lantai setelahnya",
+                [KeyShowCheckpoints] = "Tampilkan titik pemulihan"
             },
 
             ["ita"] = new Dictionary<string, string>
@@ -209,7 +225,9 @@ public static class ModText
                 [KeyRewindCountsAsLoss] = "Riavvolgere registrerà questa run come sconfitta.",
                 [KeyRecordedAsLoss] = "Questa run è stata registrata come sconfitta perché è stato usato un riavvolgimento.",
                 [KeyRunCountsAsLoss] = "Questa run è stata riavvolta e sarà registrata come sconfitta.",
-                [KeyCountThisRun] = "Conta questa run come sconfitta"
+                [KeyCountThisRun] = "Conta questa run come sconfitta",
+                [KeyDiscardLater] = "Cancella i piani successivi dalle registrazioni",
+                [KeyShowCheckpoints] = "Mostra i punti di ripristino"
             },
 
             ["jpn"] = new Dictionary<string, string>
@@ -230,7 +248,9 @@ public static class ModText
                 [KeyRewindCountsAsLoss] = "巻き戻すと、このランは敗北として記録されます。",
                 [KeyRecordedAsLoss] = "巻き戻しを使ったため、このランは敗北として記録されました。",
                 [KeyRunCountsAsLoss] = "このランは巻き戻しを使ったため、敗北として記録されます。",
-                [KeyCountThisRun] = "このランを敗北として記録"
+                [KeyCountThisRun] = "このランを敗北として記録",
+                [KeyDiscardLater] = "それ以降の階の記録を消す",
+                [KeyShowCheckpoints] = "復元ポイントを表示"
             },
 
             ["kor"] = new Dictionary<string, string>
@@ -251,7 +271,9 @@ public static class ModText
                 [KeyRewindCountsAsLoss] = "되돌리면 이 런은 패배로 기록됩니다.",
                 [KeyRecordedAsLoss] = "되돌리기를 사용해 이 런은 패배로 기록되었습니다.",
                 [KeyRunCountsAsLoss] = "이 런은 되돌리기를 사용해 패배로 기록됩니다.",
-                [KeyCountThisRun] = "이 런을 패배로 기록"
+                [KeyCountThisRun] = "이 런을 패배로 기록",
+                [KeyDiscardLater] = "이후 층 기록 지우기",
+                [KeyShowCheckpoints] = "되돌리기 기록 표시"
             },
 
             ["pol"] = new Dictionary<string, string>
@@ -272,7 +294,9 @@ public static class ModText
                 [KeyRewindCountsAsLoss] = "Cofnięcie zapisze ten run jako porażkę.",
                 [KeyRecordedAsLoss] = "Ten run zapisano jako porażkę, bo użyto cofnięcia.",
                 [KeyRunCountsAsLoss] = "Ten run został cofnięty i zostanie zapisany jako porażka.",
-                [KeyCountThisRun] = "Licz ten run jako porażkę"
+                [KeyCountThisRun] = "Licz ten run jako porażkę",
+                [KeyDiscardLater] = "Usuń zapisy późniejszych pięter",
+                [KeyShowCheckpoints] = "Pokazuj punkty przywracania"
             },
 
             ["ptb"] = new Dictionary<string, string>
@@ -293,7 +317,9 @@ public static class ModText
                 [KeyRewindCountsAsLoss] = "Rebobinar registrará esta run como derrota.",
                 [KeyRecordedAsLoss] = "Esta run foi registrada como derrota porque o rebobinar foi usado.",
                 [KeyRunCountsAsLoss] = "Esta run foi rebobinada e será registrada como derrota.",
-                [KeyCountThisRun] = "Contar esta run como derrota"
+                [KeyCountThisRun] = "Contar esta run como derrota",
+                [KeyDiscardLater] = "Apagar os registros dos andares seguintes",
+                [KeyShowCheckpoints] = "Mostrar pontos de restauração"
             },
 
             ["rus"] = new Dictionary<string, string>
@@ -314,7 +340,9 @@ public static class ModText
                 [KeyRewindCountsAsLoss] = "После перемотки этот забег будет засчитан как поражение.",
                 [KeyRecordedAsLoss] = "Этот забег засчитан как поражение, так как использовалась перемотка.",
                 [KeyRunCountsAsLoss] = "Этот забег был перемотан и будет засчитан как поражение.",
-                [KeyCountThisRun] = "Засчитать этот забег как поражение"
+                [KeyCountThisRun] = "Засчитать этот забег как поражение",
+                [KeyDiscardLater] = "Стереть записи последующих этажей",
+                [KeyShowCheckpoints] = "Показывать точки восстановления"
             },
 
             ["spa"] = new Dictionary<string, string>
@@ -335,7 +363,9 @@ public static class ModText
                 [KeyRewindCountsAsLoss] = "Si rebobinas, esta partida contará como derrota.",
                 [KeyRecordedAsLoss] = "Esta partida se registró como derrota porque se usó el rebobinado.",
                 [KeyRunCountsAsLoss] = "Esta partida se rebobinó y contará como derrota.",
-                [KeyCountThisRun] = "Contar esta partida como derrota"
+                [KeyCountThisRun] = "Contar esta partida como derrota",
+                [KeyDiscardLater] = "Borrar los pisos posteriores del registro",
+                [KeyShowCheckpoints] = "Mostrar puntos de restauración"
             },
 
             ["tha"] = new Dictionary<string, string>
@@ -356,7 +386,9 @@ public static class ModText
                 [KeyRewindCountsAsLoss] = "หากย้อนกลับ รอบนี้จะถูกบันทึกเป็นการแพ้",
                 [KeyRecordedAsLoss] = "รอบนี้ถูกบันทึกเป็นการแพ้เพราะใช้การย้อนกลับ",
                 [KeyRunCountsAsLoss] = "รอบนี้ใช้การย้อนกลับแล้ว และจะถูกบันทึกเป็นการแพ้",
-                [KeyCountThisRun] = "นับรอบนี้เป็นการแพ้"
+                [KeyCountThisRun] = "นับรอบนี้เป็นการแพ้",
+                [KeyDiscardLater] = "ลบบันทึกของชั้นถัดจากนั้น",
+                [KeyShowCheckpoints] = "แสดงจุดย้อนกลับ"
             },
 
             ["tur"] = new Dictionary<string, string>
@@ -377,7 +409,9 @@ public static class ModText
                 [KeyRewindCountsAsLoss] = "Geri sarmak bu koşuyu yenilgi olarak kaydeder.",
                 [KeyRecordedAsLoss] = "Geri sarma kullanıldığı için bu koşu yenilgi olarak kaydedildi.",
                 [KeyRunCountsAsLoss] = "Bu koşu geri sarıldı ve yenilgi olarak kaydedilecek.",
-                [KeyCountThisRun] = "Bu koşuyu yenilgi say"
+                [KeyCountThisRun] = "Bu koşuyu yenilgi say",
+                [KeyDiscardLater] = "Sonraki katların kayıtlarını sil",
+                [KeyShowCheckpoints] = "Geri yükleme noktalarını göster"
             }
         };
 
@@ -454,6 +488,12 @@ public static class ModText
 
     /// <summary>End-of-run / run-history quote for a run the mod recorded as a loss.</summary>
     public static string RecordedAsLossQuote => Get(KeyRecordedAsLoss);
+
+    /// <summary>The rewind dialog's per-rewind checkbox that drops the checkpoints after the chosen one.</summary>
+    public static string DiscardLater => Get(KeyDiscardLater);
+
+    /// <summary>The map-screen and Settings > Mods toggle that shows or hides every checkpoint.</summary>
+    public static string ShowCheckpoints => Get(KeyShowCheckpoints);
 
     private static string Floor(int floor) => string.Format(Get(KeyFloor), floor);
 }

@@ -110,6 +110,17 @@ internal static class CheckpointStore
         }
     }
 
+    public static void Delete(FloorCheckpoint checkpoint)
+    {
+        try
+        {
+            File.Delete(Path.Combine(RunDir(checkpoint.RunStartTime), checkpoint.FileName));
+        }
+        catch (Exception e)
+        {
+            Log.Warn($"[{UnDoFloorMod.Id}] Could not delete checkpoint {checkpoint}: {e.Message}");
+        }
+    }
 
     /// <summary>
     /// Marker file: the player rewound this run with "count as a loss" ticked, so the run is recorded as a loss when

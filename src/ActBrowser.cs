@@ -19,6 +19,7 @@ namespace StS2UnDoFloor;
 public static class ActBrowser
 {
     private const string NavName = "UnDoFloorActNav";
+    private const string ShowToggleName = "UnDoFloorShowToggle";
 
     private static readonly AccessTools.FieldRef<NMapScreen, Dictionary<MapCoord, NMapPoint>> MapPointsField =
         AccessTools.FieldRefAccess<NMapScreen, Dictionary<MapCoord, NMapPoint>>("_mapPointDictionary");
@@ -59,6 +60,7 @@ public static class ActBrowser
     private static Button? _left;
     private static Button? _right;
     private static Label? _title;
+    private static CheckBox? _showToggle;
     private static bool _swapping;
     private static bool _subscribed;
 
@@ -86,6 +88,11 @@ public static class ActBrowser
             {
                 if (_screen != null && GodotObject.IsInstanceValid(_screen))
                 {
+                    if (!FloorHistory.Shown)
+                    {
+                        // A browsed act is made of checkpoints; with them hidden, only the real map may stay.
+                        ShowCurrentAct(_screen);
+                    }
                     Refresh(_screen);
                     MapRewindUi.RefreshMarkers(_screen);
                 }
@@ -117,6 +124,12 @@ public static class ActBrowser
         nav.AddChild(_right);
         nav.AddChild(_title);
         screen.AddChild(nav);
+
+        // Outside the nav holder, which hides itself when there is only one act: this one is always there.
+        _showToggle = ModSettingsUi.CreateToggle(ModText.ShowCheckpoints, 22, FloorHistory.Shown, pressed => FloorHistory.Shown = pressed);
+        _showToggle.Name = ShowToggleName;
+        PlaceLeft(_showToggle, top: 88f, bottom: 136f);
+        screen.AddChild(_showToggle);
 
         screen.Closed += () => ShowCurrentAct(screen);
         Refresh(screen);
@@ -153,6 +166,12 @@ public static class ActBrowser
         // Re-applied on every refresh so a language change while the run is loaded reaches the buttons too.
         _left.Text = ModText.PreviousActButton;
         _right.Text = ModText.NextActButton;
+        if (_showToggle != null && GodotObject.IsInstanceValid(_showToggle))
+        {
+            _showToggle.Text = ModText.ShowCheckpoints;
+            // Settings > Mods can change it mid-run (pause menu); no signal, or the setting would be written back.
+            _showToggle.SetPressedNoSignal(FloorHistory.Shown);
+        }
         // "(past)" only fits acts behind the current one; a later act reached by rewinding is shown as a plain header.
         _title.Text = ModText.ActHeader(viewed + 1, isPast: viewed < current);
         bool show = acts.Count > 1 || ViewedActIndex != null;

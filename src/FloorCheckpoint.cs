@@ -61,6 +61,20 @@ public sealed class FloorCheckpoint
     /// <summary>Stable file name: one file per (act, node, kind) slot.</summary>
     public string FileName => $"act{ActIndex:D2}_row{Coord.row:D2}_col{Coord.col:D2}_{Kind}.json";
 
+    /// <summary>True when the run reached this point after <paramref name="other"/> on the same timeline.</summary>
+    public bool IsLaterThan(FloorCheckpoint other)
+    {
+        if (ActIndex != other.ActIndex)
+        {
+            return ActIndex > other.ActIndex;
+        }
+        if (Coord.row != other.Coord.row)
+        {
+            return Coord.row > other.Coord.row;
+        }
+        return Coord == other.Coord && Kind > other.Kind;
+    }
+
     public bool SameSlot(FloorCheckpoint other)
     {
         return ActIndex == other.ActIndex && Coord == other.Coord && Kind == other.Kind;

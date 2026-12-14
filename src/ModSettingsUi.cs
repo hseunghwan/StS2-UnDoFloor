@@ -34,16 +34,17 @@ internal static class ModSettingsUi
         panel.OffsetBottom = -24f;
         panel.GrowVertical = Control.GrowDirection.Begin;
 
-        panel.AddChild(CreateToggle(ModText.CountAsLoss, 26, ModSettings.CountRewoundRunsAsLosses, saveSetting: true));
+        panel.AddChild(CreateToggle(ModText.CountAsLoss, 26, ModSettings.CountRewoundRunsAsLosses, pressed => ModSettings.CountRewoundRunsAsLosses = pressed));
         panel.AddChild(CreateNote(20));
+        panel.AddChild(CreateToggle(ModText.ShowCheckpoints, 26, FloorHistory.Shown, pressed => FloorHistory.Shown = pressed));
         container.AddChild(panel);
     }
 
     /// <summary>
-    /// The "count as a loss" checkbox. On Settings > Mods it edits the saved setting; in the rewind dialog it only
-    /// applies to that rewind (<paramref name="saveSetting"/> false).
+    /// A checkbox in the mod's style. <paramref name="onToggled"/> saves a setting; the rewind dialog's per-rewind boxes
+    /// pass null and read the box when a button is pressed.
     /// </summary>
-    internal static CheckBox CreateToggle(string text, int fontSize, bool initial, bool saveSetting)
+    internal static CheckBox CreateToggle(string text, int fontSize, bool initial, Action<bool>? onToggled)
     {
         CheckBox toggle = new CheckBox
         {
@@ -56,9 +57,9 @@ internal static class ModSettingsUi
         toggle.AddThemeIconOverride("checked", MapRewindUi.CheckIcon(true));
         toggle.AddThemeIconOverride("unchecked", MapRewindUi.CheckIcon(false));
         toggle.AddThemeConstantOverride("h_separation", 12);
-        if (saveSetting)
+        if (onToggled != null)
         {
-            toggle.Toggled += pressed => ModSettings.CountRewoundRunsAsLosses = pressed;
+            toggle.Toggled += pressed => onToggled(pressed);
         }
         return toggle;
     }

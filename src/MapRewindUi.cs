@@ -262,7 +262,7 @@ public static class MapRewindUi
         }
         else
         {
-            countAsLoss = ModSettingsUi.CreateToggle(ModText.CountThisRun, 22, ModSettings.CountRewoundRunsAsLosses, saveSetting: false);
+            countAsLoss = ModSettingsUi.CreateToggle(ModText.CountThisRun, 22, ModSettings.CountRewoundRunsAsLosses, onToggled: null);
             countAsLoss.SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter;
             CheckBox box = countAsLoss;
             void UpdateStatus()
@@ -273,6 +273,13 @@ public static class MapRewindUi
             countAsLoss.Toggled += _ => UpdateStatus();
             UpdateStatus();
         }
+
+        // Per rewind, off by default: abandoned timelines are kept unless the player asks to erase them.
+        CheckBox discardLater = ModSettingsUi.CreateToggle(ModText.DiscardLater, 22, false, onToggled: null);
+        discardLater.SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter;
+        // The body's second line promises the later floors stay; drop it while they are about to be erased.
+        string fullBody = body.Text;
+        discardLater.Toggled += erase => body.Text = erase ? fullBody.Split('\n')[0] : fullBody;
 
         HBoxContainer buttons = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
         buttons.AddThemeConstantOverride("separation", 16);
@@ -293,7 +300,7 @@ public static class MapRewindUi
             {
                 CloseDialog();
                 bool loss = countAsLoss?.ButtonPressed ?? false;
-                TaskHelper.RunSafely(FloorRewinder.RewindTo(chosen, loss));
+                TaskHelper.RunSafely(FloorRewinder.RewindTo(chosen, loss, discardLater.ButtonPressed));
             }));
         }
 
@@ -301,6 +308,7 @@ public static class MapRewindUi
         column.AddChild(body);
         column.AddChild(buttons);
         column.AddChild(status);
+        column.AddChild(discardLater);
         if (countAsLoss != null)
         {
             column.AddChild(countAsLoss);

@@ -20,7 +20,11 @@ internal static class ModSettings
 
     private const string CountRewoundRunsAsLossesKey = "count_rewound_runs_as_losses";
 
-    private static bool? _countRewoundRunsAsLosses;
+    private const string ShowCheckpointsKey = "show_checkpoints";
+
+    private static (bool CountRewoundRunsAsLosses, bool ShowCheckpoints)? _values;
+
+    private static (bool CountRewoundRunsAsLosses, bool ShowCheckpoints) Values => _values ??= Load();
 
     /// <summary>
     /// Opt-in default for the rewind dialog's "count as a loss" checkbox: a rewind made with it ticked records that run
@@ -29,38 +33,50 @@ internal static class ModSettings
     /// </summary>
     public static bool CountRewoundRunsAsLosses
     {
-        get
-        {
-            _countRewoundRunsAsLosses ??= Load();
-            return _countRewoundRunsAsLosses.Value;
-        }
+        get => Values.CountRewoundRunsAsLosses;
         set
         {
-            _countRewoundRunsAsLosses = value;
-            Save(value);
+            _values = Values with { CountRewoundRunsAsLosses = value };
+            Save();
         }
     }
 
-    private static bool Load()
+    /// <summary>
+    /// When off, checkpoints are still recorded but every map shows none: no markers, no act paging, and clicking a
+    /// node travels as in the unmodded game. On by default; toggled from the map screen or Settings > Mods.
+    /// </summary>
+    public static bool ShowCheckpoints
+    {
+        get => Values.ShowCheckpoints;
+        set
+        {
+            _values = Values with { ShowCheckpoints = value };
+            Save();
+        }
+    }
+
+    private static (bool, bool) Load()
     {
         try
         {
             if (!File.Exists(FilePath))
             {
-                return false;
+                return (false, true);
             }
             using JsonDocument document = JsonDocument.Parse(File.ReadAllText(FilePath));
-            return document.RootElement.TryGetProperty(CountRewoundRunsAsLossesKey, out JsonElement value)
-                && value.ValueKind == JsonValueKind.True;
+            JsonElement root = document.RootElement;
+            bool countAsLoss = root.TryGetProperty(CountRewoundRunsAsLossesKey, out JsonElement loss) && loss.ValueKind == JsonValueKind.True;
+            bool show = !root.TryGetProperty(ShowCheckpointsKey, out JsonElement shown) || shown.ValueKind != JsonValueKind.False;
+            return (countAsLoss, show);
         }
         catch (Exception e)
         {
             Log.Warn($"[{UnDoFloorMod.Id}] Could not read {FilePath}; using default settings: {e.Message}");
-            return false;
+            return (false, true);
         }
     }
 
-    private static void Save(bool countRewoundRunsAsLosses)
+    private static void Save()
     {
         try
         {
@@ -69,11 +85,12 @@ internal static class ModSettings
             using (Utf8JsonWriter writer = new Utf8JsonWriter(stream, new JsonWriterOptions { Indented = true }))
             {
                 writer.WriteStartObject();
-                writer.WriteBoolean(CountRewoundRunsAsLossesKey, countRewoundRunsAsLosses);
+                writer.WriteBoolean(CountRewoundRunsAsLossesKey, Values.CountRewoundRunsAsLosses);
+                writer.WriteBoolean(ShowCheckpointsKey, Values.ShowCheckpoints);
                 writer.WriteEndObject();
             }
             File.WriteAllBytes(FilePath, stream.ToArray());
-            Log.Info($"[{UnDoFloorMod.Id}] Setting saved: {CountRewoundRunsAsLossesKey}={countRewoundRunsAsLosses}.");
+            Log.Info($"[{UnDoFloorMod.Id}] Settings saved: {CountRewoundRunsAsLossesKey}={Values.CountRewoundRunsAsLosses}, {ShowCheckpointsKey}={Values.ShowCheckpoints}.");
         }
         catch (Exception e)
         {

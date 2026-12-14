@@ -28,26 +28,47 @@ public static class FloorHistory
 
     public static event Action? Changed;
 
+    /// <summary>
+    /// Whether the maps show checkpoints at all (<see cref="ModSettings.ShowCheckpoints"/>). The queries below are what
+    /// every map UI reads, so while this is off they report nothing and the maps behave as if the mod held no
+    /// checkpoints; recording goes on regardless.
+    /// </summary>
+    public static bool Shown
+    {
+        get => ModSettings.ShowCheckpoints;
+        set
+        {
+            if (ModSettings.ShowCheckpoints == value)
+            {
+                return;
+            }
+            ModSettings.ShowCheckpoints = value;
+            Changed?.Invoke();
+        }
+    }
+
+    private static IEnumerable<FloorCheckpoint> Visible => Shown ? _checkpoints : Enumerable.Empty<FloorCheckpoint>();
+
     public static IEnumerable<FloorCheckpoint> ForCoord(int actIndex, MapCoord coord)
     {
-        return _checkpoints.Where(c => c.ActIndex == actIndex && c.Coord == coord).OrderBy(c => c.Kind);
+        return Visible.Where(c => c.ActIndex == actIndex && c.Coord == coord).OrderBy(c => c.Kind);
     }
 
     public static bool HasAny(int actIndex, MapCoord coord)
     {
-        return _checkpoints.Any(c => c.ActIndex == actIndex && c.Coord == coord);
+        return Visible.Any(c => c.ActIndex == actIndex && c.Coord == coord);
     }
 
     /// <summary>Act indexes that have at least one checkpoint, ascending.</summary>
     public static IEnumerable<int> ActsWithCheckpoints()
     {
-        return _checkpoints.Select(c => c.ActIndex).Distinct().OrderBy(a => a);
+        return Visible.Select(c => c.ActIndex).Distinct().OrderBy(a => a);
     }
 
     /// <summary>The most recent checkpoint of an act; its save carries that act's map and full visited-node list.</summary>
     public static FloorCheckpoint? LatestInAct(int actIndex)
     {
-        return _checkpoints
+        return Visible
             .Where(c => c.ActIndex == actIndex)
             .OrderByDescending(c => c.Coord.row)
             .ThenByDescending(c => c.Kind)
@@ -94,6 +115,28 @@ public static class FloorHistory
         }
         CloudCheckpointSync.MarkMerged(runStartTime, fingerprint);
         Log.Info($"[{UnDoFloorMod.Id}] Merged {fromCloud.Count} cloud checkpoints ({replaced} replaced local slots); {_checkpoints.Count} total.");
+    }
+
+    /// <summary>
+    /// Drops every checkpoint the run reached after <paramref name="target"/>: later acts, later floors of its act,
+    /// and the Completed point of its own node when the target is the Entered one. Nodes on the target's floor in
+    /// other columns are earlier abandoned branches, not later floors, so they stay.
+    /// </summary>
+    internal static void DiscardLaterThan(FloorCheckpoint target)
+    {
+        List<FloorCheckpoint> later = _checkpoints.Where(c => c.IsLaterThan(target)).ToList();
+        if (later.Count == 0)
+        {
+            return;
+        }
+        foreach (FloorCheckpoint checkpoint in later)
+        {
+            _checkpoints.Remove(checkpoint);
+            CheckpointStore.Delete(checkpoint);
+        }
+        Log.Info($"[{UnDoFloorMod.Id}] Discarded {later.Count} checkpoints after {target} (total {_checkpoints.Count}).");
+        CloudCheckpointSync.ScheduleUpload(target.RunStartTime, _checkpoints);
+        Changed?.Invoke();
     }
 
     internal static void Record(SerializableRun save)

@@ -32,7 +32,8 @@ public static class FloorRewinder
     }
 
     /// <param name="countAsLoss">The dialog's "count as a loss" box: when ticked, the run is recorded as a loss when it ends.</param>
-    public static async Task RewindTo(FloorCheckpoint checkpoint, bool countAsLoss)
+    /// <param name="discardLater">The dialog's "erase later floors" box: drop the checkpoints reached after this one.</param>
+    public static async Task RewindTo(FloorCheckpoint checkpoint, bool countAsLoss, bool discardLater)
     {
         if (!CanRewind())
         {
@@ -56,6 +57,11 @@ public static class FloorRewinder
             RunState runState = RunState.FromSerializable(save);
             await runManager.SetUpSavedSingleplayer(runState, save);
             RewoundRuns.OnRewound(save.StartTime, countAsLoss);
+            if (discardLater)
+            {
+                // Only once the load has succeeded: a failed rewind must not cost the player any restore points.
+                FloorHistory.DiscardLaterThan(checkpoint);
+            }
             game.ReactionContainer.InitializeNetworking(new NetSingleplayerGameService());
             runManager.MapDrawingsToLoad = save.MapDrawings;
             await game.LoadRun(runState, save.PreFinishedRoom);
